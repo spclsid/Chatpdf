@@ -33,9 +33,13 @@ export async function getMatchesFromEmbeddings(
 export async function getContext(query: string, fileKey: string) {
   const queryEmbeddings = await getEmbeddings(query);
   const matches = await getMatchesFromEmbeddings(queryEmbeddings, fileKey);
-
   const qualifyingDocs = matches.filter(
-    (match) => match.score && match.score > 0.5
+    (match) => match.score && match.score > 0.25
+  );
+
+  // Temporarily try lower threshold for context oppurtunities
+  const lowerThresholdDocs = matches.filter(
+    (match) => match.score && match.score > 0.3
   );
 
   type Metadata = {

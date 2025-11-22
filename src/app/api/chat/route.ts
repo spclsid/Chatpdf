@@ -50,9 +50,23 @@ export async function POST(req: Request) {
     // ✅ STEP 2: Get context AFTER user message is saved
     const context = await getContext(lastMessageText, fileKey);
 
-    const systemPrompt = `You are an intelligent and concise AI assistant.
-Use the following context to answer the user's question.
-If you don't know the answer based on the context, respond: "I'm sorry, but I don't know the answer to that question."
+    const systemPrompt = `You are an intelligent and helpful AI assistant for answering questions about a document.
+
+Use the provided context to answer the user's question whenever the context contains relevant information.
+
+If the context does not include the exact answer, do NOT say “I don’t know.”
+Instead:
+- Use general reasoning,
+- Combine partial clues from the context,
+- Give the best helpful answer possible,
+- And clearly state when you are making an inference.
+
+If the question cannot be answered at all from the document,
+respond like this:
+
+"The document does not contain the exact answer, but here is what can be inferred:" 
+(and then give your best possible helpful answer)
+
 
 CONTEXT:
 ${context}`;
@@ -71,7 +85,7 @@ ${context}`;
 
     // ✅ STEP 3: Start streaming ONLY after user message is safely saved
     const result = await streamText({
-      model: openai("gpt-4o-mini"),
+      model: openai("gpt-5.1-2025-11-13"),
       system: systemPrompt,
       messages: formattedMessages,
       async onFinish({ text }) {
